@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Recipes - Sunnah Meal Finder</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header>
+    <h1>Manage Saved Recipes</h1>
+    <p>Add, view, edit, or delete your Sunnah-inspired recipes</p>
+  </header>
+
+  <main>
+    <!-- Add Recipe Section -->
+    <section id="add-recipe-section" style="text-align:center; margin: 2rem auto;">
+      <h2>Add New Recipe</h2>
+      <input type="text" id="new-title" placeholder="Recipe Title" />
+      <input type="text" id="new-used" placeholder="Used Ingredients (comma separated)" />
+      <input type="text" id="new-missed" placeholder="Missing Ingredients (comma separated)" />
+      <button onclick="addRecipe()"> Add Recipe</button>
+    </section>
+
+    <!-- Manage Saved Recipes -->
+    <section id="manage-section">
+      <h2>My Saved Recipes</h2>
+      <div id="saved-recipes-container">
+        <!-- Recipes will appear here -->
+      </div>
+    </section>
+
+    <!-- Back Button -->
+    <section id="back-section" style="text-align:center; margin-top: 2rem;">
+      <a href="index.html"><button>← Back to Search</button></a>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 Sunnah Meal Finder | Inspired by healthy Sunnah foods</p>
+  </footer>
+
+  <script>
+    // Get saved recipes from localStorage
+    let savedRecipes = JSON.parse(localStorage.getItem("savedRecipes")) || [];
+    const container = document.getElementById("saved-recipes-container");
+
+    // Display all recipes
+    function displayRecipes() {
+      container.innerHTML = "";
+
+      if (savedRecipes.length === 0) {
+        container.innerHTML = "<p>No recipes saved yet. Add or save some!</p>";
+        return;
+      }
+
+      savedRecipes.forEach((recipe, index) => {
+        const card = document.createElement("div");
+        card.classList.add("recipe-card");
+
+        card.innerHTML = `
+          <img src="${recipe.image || 'https://via.placeholder.com/300x150?text=No+Image'}" alt="${recipe.title}">
+          <h3 contenteditable="false">${recipe.title}</h3>
+          <p><strong>Used Ingredients:</strong> <span contenteditable="false">${recipe.usedIngredients}</span></p>
+          <p><strong>Missing Ingredients:</strong> <span contenteditable="false">${recipe.missedIngredients}</span></p>
+          <div style="display:flex; gap:0.5rem; justify-content:center; margin-top:0.5rem;">
+            <button onclick="enableEdit(${index}, this)">Edit</button>
+            <button onclick="deleteRecipe(${index})">Delete</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Enable editing a recipe
+    function enableEdit(index, btn) {
+      const card = btn.closest(".recipe-card");
+      const title = card.querySelector("h3");
+      const used = card.querySelectorAll("span")[0];
+      const missed = card.querySelectorAll("span")[1];
+
+      if (btn.textContent.includes("Edit")) {
+        title.contentEditable = true;
+        used.contentEditable = true;
+        missed.contentEditable = true;
+        btn.textContent = "Save";
+        card.style.border = "2px dashed #81c784";
+      } else {
+        // Save updates
+        savedRecipes[index].title = title.textContent.trim();
+        savedRecipes[index].usedIngredients = used.textContent.trim();
+        savedRecipes[index].missedIngredients = missed.textContent.trim();
+
+        localStorage.setItem("savedRecipes", JSON.stringify(savedRecipes));
+        btn.textContent = "Edit";
+        title.contentEditable = false;
+        used.contentEditable = false;
+        missed.contentEditable = false;
+        card.style.border = "none";
+        alert("Recipe updated successfully!");
+      }
+    }
+
+    // Delete recipe
+    function deleteRecipe(index) {
+      savedRecipes.splice(index, 1);
+      localStorage.setItem("savedRecipes", JSON.stringify(savedRecipes));
+      displayRecipes();
+      alert("Recipe deleted !");
+    }
+
+    // Add new recipe manually
+    function addRecipe() {
+      const title = document.getElementById("new-title").value.trim();
+      const used = document.getElementById("new-used").value.trim();
+      const missed = document.getElementById("new-missed").value.trim();
+
+      if (!title || !used) {
+        alert("Please enter at least a title and used ingredients.");
+        return;
+      }
+
+      const newRecipe = {
+        id: Date.now(),
+        title,
+        usedIngredients: used,
+        missedIngredients: missed,
+        image: "" // Optional
+      };
+
+      savedRecipes.push(newRecipe);
+      localStorage.setItem("savedRecipes", JSON.stringify(savedRecipes));
+
+      // Clear inputs
+      document.getElementById("new-title").value = "";
+      document.getElementById("new-used").value = "";
+      document.getElementById("new-missed").value = "";
+
+      displayRecipes();
+      alert("New recipe added successfully!");
+    }
+
+    // Load recipes when page starts
+    displayRecipes();
+  </script>
+</body>
+</html>
